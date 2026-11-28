@@ -78,6 +78,10 @@ test('envío: texto y plantilla van a la API v1 de WeCall con la clave; 409 y er
   await wecall.createWeCall(cfg, fakeFetch(200, {})).sendTemplate('584145551212', { name: 'recordatorio_evento', bodyParams: ['Ana', 'Culto\nde jóvenes'] });
   assert.deepEqual(calls[1].body, { telefono: '584145551212', plantilla: 'recordatorio_evento', variables: { 1: 'Ana', 2: 'Culto de jóvenes' } });
   await assert.rejects(wecall.createWeCall(cfg, fakeFetch(409, {})).sendText('1', 'x'), /ventana de 24 h/);
+  // Un 409 con detalle de WeCall ya no se disfraza de ventana cerrada: el motivo
+  // real llega tal cual (es lo que pasó con confirmacion_redil: 409 sin saber por qué).
+  await assert.rejects(wecall.createWeCall(cfg, fakeFetch(409, { error: 'plantilla no encontrada' })).sendTemplate('1', { name: 'confirmacion_redil', bodyParams: ['Ana', '10 de diciembre', '5:30 p. m.'] }), /WeCall 409: plantilla no encontrada/);
+  await assert.rejects(wecall.createWeCall(cfg, fakeFetch(409, { detail: 'variables inválidas' })).sendTemplate('1', { name: 'confirmacion_redil', bodyParams: [] }), /WeCall 409: variables inválidas/);
   await assert.rejects(wecall.createWeCall(cfg, fakeFetch(502, { error: 'Meta rechazó' })).sendText('1', 'x'), /WeCall 502: Meta rechazó/);
 });
 
