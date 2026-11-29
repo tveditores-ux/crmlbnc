@@ -9,7 +9,7 @@ const ah = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch
 
 /**
  * Panel «Confirmación REDIL»: el botón para enviar la plantilla `confirmacion_redil` a los líderes
- * y co-líderes de los grupos de cuidado, con el día y la hora del próximo REDIL. Solo recibe quien
+ * y servidores (grupos de cuidado y ministerios), con el día y la hora del próximo REDIL. Solo recibe quien
  * está en Personas, activo y con «acepta mensajes»; la página muestra el motivo de los demás.
  */
 function redilConfirmarRouter(ctx) {
@@ -53,7 +53,7 @@ function redilConfirmarRouter(ctx) {
         req,
         res,
         `<h1>Confirmación REDIL</h1>
-        <p class="sub">Envía la plantilla <span class="mono">${esc(rc.TEMPLATE_NAME)}</span> a los líderes y co-líderes de los grupos de cuidado, para que confirmen su asistencia al REDIL. La plantilla tiene que estar creada y aprobada en Meta; quien toque «Sí, confirmo» o «No podré asistir» responde como un mensaje normal y queda en Conversaciones.</p>
+        <p class="sub">Envía la plantilla <span class="mono">${esc(rc.TEMPLATE_NAME)}</span> a los líderes y servidores — grupos de cuidado y ministerios —, para que confirmen su asistencia al REDIL. La plantilla tiene que estar creada y aprobada en Meta; quien toque «Sí, confirmo» o «No podré asistir» responde como un mensaje normal y queda en Conversaciones.</p>
         ${warnings}
         <form method="post" class="card">
           <div class="row">
@@ -61,7 +61,7 @@ function redilConfirmarRouter(ctx) {
             <div><label for="hora">Hora</label><input id="hora" type="text" name="hora" required placeholder="Ej.: 7:00 p. m."></div>
           </div>
           <p class="muted" style="font-size:13px">El mensaje dirá: «Hola [nombre], te escribimos de Las Buenas Nuevas de Cabudare. ¿Confirmas tu asistencia al REDIL de este [día] a las [hora]?»</p>
-          <div class="table-scroll"><table><tr><th></th><th>Líder</th><th>Grupo</th><th>Estado</th></tr>${rows || '<tr><td colspan="4" class="muted">No hay grupos de cuidado activos.</td></tr>'}</table></div>
+          <div class="table-scroll"><table><tr><th></th><th>Persona</th><th>Grupo / Ministerio</th><th>Estado</th></tr>${rows || '<tr><td colspan="4" class="muted">No hay líderes ni servidores registrados.</td></tr>'}</table></div>
           <div class="actions"><button ${ready.length ? '' : 'disabled'}>Enviar la confirmación a los marcados (${ready.length})</button></div>
         </form>`
       );
@@ -77,7 +77,7 @@ function redilConfirmarRouter(ctx) {
       const ids = (Array.isArray(b.quien) ? b.quien : b.quien ? [b.quien] : []).map(Number).filter((n) => Number.isInteger(n) && n > 0);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return go(res, { err: 'Elige el día del REDIL.' });
       if (!hora) return go(res, { err: 'Escribe la hora del REDIL.' });
-      if (!ids.length) return go(res, { err: 'Marca al menos un líder para enviarle la confirmación.' });
+      if (!ids.length) return go(res, { err: 'Marca al menos una persona para enviarle la confirmación.' });
       const dateText = calendar.dayLabel(fecha).toLowerCase();
       const out = await rc.sendConfirmations(ctx, { dateText, timeText: hora, personIds: ids });
       if (out.failed.length) {
@@ -86,7 +86,7 @@ function redilConfirmarRouter(ctx) {
         });
       }
       if (!out.sent) return go(res, { err: 'Ninguno de los marcados podía recibir (revisa su estado en la lista).' });
-      go(res, { ok: `Confirmación enviada a ${out.sent} ${out.sent === 1 ? 'líder' : 'líderes'} para el REDIL del ${dateText} a las ${hora}.` });
+      go(res, { ok: `Confirmación enviada a ${out.sent} ${out.sent === 1 ? 'persona' : 'personas'} para el REDIL del ${dateText} a las ${hora}.` });
     })
   );
 
