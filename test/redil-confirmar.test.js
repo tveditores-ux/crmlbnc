@@ -76,6 +76,8 @@ test('el botón: la página lista a los líderes y el envío manda la plantilla 
     const cookie = { Cookie: login.headers.get('set-cookie').split(';')[0] };
     const pageHtml = await (await fetch(base + '/redil/confirmar', { headers: cookie })).text();
     assert.ok(pageHtml.includes('Confirmación REDIL') && pageHtml.includes('Yamilet Abarca de Escalona') && pageHtml.includes('no acepta mensajes'));
+    assert.ok(pageHtml.includes('Ninguna casilla viene marcada'));
+    assert.ok(!pageHtml.includes('checked style'), 'ninguna casilla viene marcada de fábrica');
     const res = await fetch(base + '/redil/confirmar', {
       method: 'POST',
       headers: { ...cookie, 'content-type': 'application/x-www-form-urlencoded' },
