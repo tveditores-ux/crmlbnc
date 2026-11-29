@@ -36,7 +36,7 @@ function redilConfirmarRouter(ctx) {
       const rows = list
         .map(
           (x) => `<tr>
-            <td>${x.listo ? `<input type="checkbox" name="quien" value="${x.personId}" checked style="width:auto">` : '<span class="muted">—</span>'}</td>
+            <td>${x.listo ? `<input type="checkbox" name="quien" value="${x.personId}" style="width:auto">` : '<span class="muted">—</span>'}</td>
             <td>${esc(x.name)}</td><td>${esc(x.groupName)}</td>
             <td>${x.listo ? '<span class="badge b-ok">Recibe</span>' : `<span class="badge b-warn">${esc(x.motivo)}</span>`}</td></tr>`
         )
@@ -62,7 +62,8 @@ function redilConfirmarRouter(ctx) {
           </div>
           <p class="muted" style="font-size:13px">El mensaje dirá: «Hola [nombre], te escribimos de Las Buenas Nuevas de Cabudare. ¿Confirmas tu asistencia al REDIL de este [día] a las [hora]?»</p>
           <div class="table-scroll"><table><tr><th></th><th>Persona</th><th>Grupo / Ministerio</th><th>Estado</th></tr>${rows || '<tr><td colspan="4" class="muted">No hay líderes ni servidores registrados.</td></tr>'}</table></div>
-          <div class="actions"><button ${ready.length ? '' : 'disabled'}>Enviar la confirmación a los marcados (${ready.length})</button></div>
+          <p class="sub">Ninguna casilla viene marcada: marca solo a quien quieras enviarle.</p>
+          <div class="actions"><button ${ready.length ? '' : 'disabled'}>Enviar la confirmación a los marcados</button></div>
         </form>`
       );
     })
