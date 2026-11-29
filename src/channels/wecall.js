@@ -20,7 +20,15 @@ function createWeCall(cfg, fetchImpl = globalThis.fetch) {
     } catch {
       /* respuesta vacía */
     }
-    if (res.status === 409) throw new Error('WeCall: la ventana de 24 h está cerrada; hace falta una plantilla aprobada');
+    if (res.status === 409) {
+      // Antes, cualquier 409 se traducía a «ventana de 24 h cerrada» y se tiraba el
+      // detalle que devolvió WeCall — así un 409 de plantilla (nombre, variables o
+      // canal) se leía como si fuera un problema de ventana, y no se podía saber
+      // el motivo real. Con detalle, se muestra tal cual; sin detalle, se mantiene
+      // el mensaje de antes (texto libre fuera de ventana).
+      const detail = String((data && (data.error || data.detail || data.message)) || '').slice(0, 300);
+      throw new Error(detail ? `WeCall 409: ${detail}` : 'WeCall: la ventana de 24 h está cerrada; hace falta una plantilla aprobada');
+    }
     if (!res.ok) throw new Error(`WeCall ${res.status}: ${String((data && (data.error || data.detail)) || 'error').slice(0, 300)}`);
     const m = data.mensaje || {};
     return { id: String(data.id ?? data.message_id ?? m.id ?? '') || undefined };
@@ -37,7 +45,10 @@ function createWeCall(cfg, fetchImpl = globalThis.fetch) {
       try {
         return await post('/api/v1/mensajes/enviar/', body);
       } catch (e) {
-        if (!/ventana de 24 h/.test(e.message)) throw e;
+        // Se reintenta una vez el 409 de texto libre (la ventana a veces tarda un
+        // segundo en abrirse) y también el 409 con detalle de WeCall, por si es
+        // esa misma carrera; un 409 que no sea de ventana solo cuesta un intento.
+        if (!/ventana de 24 h|^WeCall 409:/.test(e.message)) throw e;
         await new Promise((r) => setTimeout(r, cfg.retryDelayMs ?? 3000));
         return post('/api/v1/mensajes/enviar/', body);
       }
