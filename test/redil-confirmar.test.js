@@ -19,7 +19,13 @@ async function seed(h) {
   await grp('Grupo Sin Aceptar', 'Líder Sin Aceptar', '0414-555.33.44', null);
   await grp('Grupo Fantasma', 'No Está En Personas', '0414-555.77.88', null);
   await grp('Grupo Repetido', 'Yamilet Abarca de Escalona', '0414-555.11.22', null); // misma líder, otro grupo
-  return { yamilet };
+  // Servidores de ministerios: el REDIL también es para ellos (Mary sirve en Alabanza, sin grupo de cuidado).
+  const mary = (await ins('Mary Terán', '0414-555.99.00', true, true)).rows[0].id;
+  const alabanza = (await h.db.query("INSERT INTO ministries (name) VALUES ('Alabanza') RETURNING id")).rows[0].id;
+  await h.db.query('INSERT INTO person_ministries (person_id, ministry_id) VALUES ($1,$2)', [mary, alabanza]);
+  const intercesion = (await h.db.query("INSERT INTO ministries (name) VALUES ('Intercesión') RETURNING id")).rows[0].id;
+  await h.db.query('INSERT INTO person_ministries (person_id, ministry_id) VALUES ($1,$2)', [yamilet, intercesion]); // Yamilet: líder Y servidora
+  return { yamilet, mary };
 }
 
 test('destinatarios: solo recibe quien está en Personas, activo y acepta mensajes; una vez por persona', async (t) => {
@@ -30,7 +36,10 @@ test('destinatarios: solo recibe quien está en Personas, activo y acepta mensaj
     const list = await rc.recipients(h.db);
     const byName = Object.fromEntries(list.map((x) => [x.name, x]));
     assert.equal(byName['Yamilet Abarca de Escalona'].listo, true);
-    assert.equal(list.filter((x) => x.name === 'Yamilet Abarca de Escalona').length, 1); // dos grupos, una sola entrada
+    assert.equal(list.filter((x) => x.name === 'Yamilet Abarca de Escalona').length, 1); // dos grupos y un ministerio, una sola entrada
+    assert.match(byName['Yamilet Abarca de Escalona'].groupName, /Intercesión/);
+    assert.equal(byName['Mary Terán'].listo, true); // servidora de Alabanza, sin grupo de cuidado
+    assert.equal(byName['Mary Terán'].groupName, 'Alabanza');
     assert.equal(byName['Colíder Lista'].listo, true); // co-líder resuelta por nombre
     assert.equal(byName['Líder Sin Aceptar'].listo, false);
     assert.match(byName['Líder Sin Aceptar'].motivo, /no acepta mensajes/);
@@ -74,7 +83,7 @@ test('el botón: la página lista a los líderes y el envío manda la plantilla 
       redirect: 'manual',
     });
     assert.equal(res.status, 303);
-    assert.ok(decodeURIComponent((res.headers.get('location') || '').replaceAll('+', ' ')).includes('Confirmación enviada a 1 líder'));
+    assert.ok(decodeURIComponent((res.headers.get('location') || '').replaceAll('+', ' ')).includes('Confirmación enviada a 1 persona'));
     assert.equal(sent.length, 1);
     assert.equal(sent[0].to, '584145551122');
     assert.equal(sent[0].tpl.name, 'confirmacion_redil');
