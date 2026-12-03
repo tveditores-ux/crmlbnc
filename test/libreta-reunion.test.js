@@ -67,7 +67,7 @@ test('guarda una casilla, la muestra escapada y un texto vacío la borra', async
     assert.ok(html.includes('Requerimiento de su ministerio'));
     assert.ok(html.includes('Pablo Escalona'));
     assert.ok(html.includes('Fiesta de gratitud'));
-    assert.ok(html.includes('Comunión de este domingo'));
+    assert.ok(html.includes('Comunión este domingo'));
     assert.ok(html.includes('Área o ministerio'));
     assert.equal((await save('r8d', '  ')).status, 204);
     const { rows } = await db.query('SELECT key FROM libreta_reunion');
