@@ -39,15 +39,8 @@ test('contenido fijo: las 12 personas (equipo pastoral con Mari y los líderes),
     ]
   );
   assert.ok(!lr.PERSONAS.some((p) => /Jesús/.test(p.name)));
-  // Áreas tal como constan en el PDF de la agenda; quien no tiene área queda sin ella.
-  const areas = Object.fromEntries(lr.PERSONAS.map((p) => [p.name, p.area]));
-  assert.equal(areas['Pastor Sequera'], 'Trabajo misionero en Nuarito');
-  assert.equal(areas['Pablo Escalona'], 'Coordina Matrimonios');
-  assert.equal(areas['Gabriel Sánchez'], 'Líder de jóvenes');
-  assert.equal(areas['Yanethsy Pauvil'], 'Lidera a los líderes de grupos de cuidado');
-  assert.equal(areas['Eliezer Alvarado'], null);
-  assert.equal(areas['Mary Terán de Alvarado (Mari)'], 'Alabanza');
-  assert.equal(areas['Silmar Alvarado'], null);
+  // Sin cargos: nadie lleva área, cargo ni ministerio junto al nombre (pedido de Eliezer).
+  assert.ok(lr.PERSONAS.every((p) => !p.area));
   assert.deepEqual(lr.AGENDA.map((a) => a.k), ['g1', 'g2', 'g3']);
   assert.equal(lr.KEYS.size, 3 + 12 * 6);
   for (const k of ['g1', 'g2', 'g3', 'r1a', 'r1f', 'r5a', 'r8d', 'r12a', 'r12f']) assert.ok(lr.KEYS.has(k), k);
@@ -63,12 +56,15 @@ test('guarda una casilla, la muestra escapada y un texto vacío la borra', async
     assert.ok(html.includes('Acuerdo &lt;b&gt;firme&lt;/b&gt;'));
     assert.ok(!html.includes('<b>firme</b>'));
     assert.ok(html.includes('Laura Vargas'));
-    assert.ok(html.includes('Lidera el ministerio de niños'));
     assert.ok(html.includes('Requerimiento de su ministerio'));
     assert.ok(html.includes('Pablo Escalona'));
     assert.ok(html.includes('Fiesta de gratitud'));
     assert.ok(html.includes('Comunión este domingo'));
-    assert.ok(html.includes('Área o ministerio'));
+    // Ningún cargo ni área visible junto a los nombres.
+    assert.ok(!html.includes('Área o ministerio'));
+    assert.ok(!html.includes('Trabajo misionero en Nuarito'));
+    assert.ok(!html.includes('Coordina Matrimonios'));
+    assert.ok(!html.includes('Lidera el ministerio de niños'));
     assert.equal((await save('r8d', '  ')).status, 204);
     const { rows } = await db.query('SELECT key FROM libreta_reunion');
     assert.deepEqual(rows.map((r) => r.key), ['g1']);
