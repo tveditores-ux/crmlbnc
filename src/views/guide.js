@@ -29,6 +29,7 @@ const NAV_HELP = {
   '/guia': 'Guía del líder: las respuestas aprobadas a las dudas de los líderes. Grace solo usa las confirmadas.',
   '/reunion-equipo': 'Reunión de equipo: la hoja de la reunión y las respuestas que el equipo manda desde su teléfono.',
   '/libreta-lideres': 'Libreta de líderes: las 7 propuestas de los líderes y coordinadores, su hoja para llenar y las respuestas que mandan desde su teléfono.',
+  '/libreta-reunion': 'Libreta de la reunión: la agenda de la reunión de equipo persona a persona, con los líderes y el equipo pastoral, su hoja para llenar y las respuestas que mandan desde su teléfono.',
   '/redil/libreta': 'Libretica REDIL: los puntos de la reunión de liderazgo y su enlace para verla desde el teléfono.',
   '/redil/preguntas': 'Preguntas REDIL: las preguntas que hacen los líderes sobre la libretica, para contestarlas.',
   '/conversaciones': 'Conversaciones: los mensajes de WhatsApp que llegan al número de la iglesia y lo que respondió Grace. Los casos que Grace pasó a una persona salen marcados.',

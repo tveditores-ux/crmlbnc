@@ -128,6 +128,7 @@ const NAV_GROUPS = [
     items: [
       ['/reunion-equipo', 'Reunión de equipo'],
       ['/libreta-lideres', 'Libreta de líderes'],
+      ['/libreta-reunion', 'Libreta de la reunión'],
       ['/redil/libreta', 'Libretica REDIL'],
       ['/redil/preguntas', 'Preguntas REDIL'],
       ['/redil/confirmar', 'Confirmación REDIL'],
