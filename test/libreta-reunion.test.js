@@ -28,40 +28,48 @@ async function withApp(t, fn) {
   }
 }
 
-test('contenido fijo: los 7 líderes y el equipo pastoral (11 personas), agenda de 3 pendientes y seis casillas por persona', () => {
-  assert.equal(lr.PERSONAS.length, 11);
+test('contenido fijo: las 12 personas (equipo pastoral con Mari y los líderes), agenda de 3 pendientes y seis casillas por persona', () => {
+  assert.equal(lr.PERSONAS.length, 12);
   assert.deepEqual(
     lr.PERSONAS.map((p) => p.name),
     [
+      'Eliezer Alvarado', 'Pastor Sequera', 'Jesueth Belisario', 'Pablo Escalona', 'Mary Terán de Alvarado (Mari)',
       'Gabriel Alvarado', 'Gabriel Sánchez', 'Laura Vargas', 'Linda Hernández', 'Silmar Alvarado',
       'Yamilet Abarca de Escalona', 'Yanethsy Pauvil',
-      'Eliezer Alvarado', 'Pastor Sequera', 'Jesueth Belisario', 'Pablo Escalona',
     ]
   );
   assert.ok(!lr.PERSONAS.some((p) => /Jesús/.test(p.name)));
-  // Los 7 líderes traen su punto y solución de la Libreta de líderes; el equipo pastoral, no.
-  assert.ok(lr.PERSONAS.slice(0, 7).every((p) => p.punto && p.solucion));
-  assert.ok(lr.PERSONAS.slice(7).every((p) => !p.punto && !p.solucion));
+  // Áreas tal como constan en el PDF de la agenda; quien no tiene área queda sin ella.
+  const areas = Object.fromEntries(lr.PERSONAS.map((p) => [p.name, p.area]));
+  assert.equal(areas['Pastor Sequera'], 'Trabajo misionero en Nuarito');
+  assert.equal(areas['Pablo Escalona'], 'Coordina Matrimonios');
+  assert.equal(areas['Gabriel Sánchez'], 'Líder de jóvenes');
+  assert.equal(areas['Yanethsy Pauvil'], 'Lidera a los líderes de grupos de cuidado');
+  assert.equal(areas['Eliezer Alvarado'], null);
+  assert.equal(areas['Mary Terán de Alvarado (Mari)'], 'Alabanza');
+  assert.equal(areas['Silmar Alvarado'], null);
   assert.deepEqual(lr.AGENDA.map((a) => a.k), ['g1', 'g2', 'g3']);
-  assert.equal(lr.KEYS.size, 3 + 11 * 6);
-  for (const k of ['g1', 'g2', 'g3', 'r1a', 'r1f', 'r7d', 'r11a', 'r11f']) assert.ok(lr.KEYS.has(k), k);
-  assert.ok(!lr.KEYS.has('r12a'));
+  assert.equal(lr.KEYS.size, 3 + 12 * 6);
+  for (const k of ['g1', 'g2', 'g3', 'r1a', 'r1f', 'r5a', 'r8d', 'r12a', 'r12f']) assert.ok(lr.KEYS.has(k), k);
+  assert.ok(!lr.KEYS.has('r13a'));
   assert.ok(!lr.KEYS.has('l1a')); // clave de la Libreta de líderes: aquí no pasa
 });
 
 test('guarda una casilla, la muestra escapada y un texto vacío la borra', async (t) => {
   await withApp(t, async ({ db, get, save }) => {
-    assert.equal((await save('r3d', 'Acuerdo <b>firme</b>')).status, 204);
+    assert.equal((await save('r8d', 'Acuerdo <b>firme</b>')).status, 204);
     assert.equal((await save('g1', 'Fiesta de gratitud: falta el lugar')).status, 204);
     const html = await (await get('/libreta-reunion')).text();
     assert.ok(html.includes('Acuerdo &lt;b&gt;firme&lt;/b&gt;'));
     assert.ok(!html.includes('<b>firme</b>'));
     assert.ok(html.includes('Laura Vargas'));
+    assert.ok(html.includes('Lidera el ministerio de niños'));
+    assert.ok(html.includes('Requerimiento de su ministerio'));
     assert.ok(html.includes('Pablo Escalona'));
     assert.ok(html.includes('Fiesta de gratitud'));
     assert.ok(html.includes('Comunión de este domingo'));
-    assert.ok(html.includes('Punto que expuso'));
-    assert.equal((await save('r3d', '  ')).status, 204);
+    assert.ok(html.includes('Área o ministerio'));
+    assert.equal((await save('r8d', '  ')).status, 204);
     const { rows } = await db.query('SELECT key FROM libreta_reunion');
     assert.deepEqual(rows.map((r) => r.key), ['g1']);
   });
@@ -142,14 +150,14 @@ const sendTo = (base, token, body) => fetch(`${base}/libreta-reunion/${token}/en
 test('respuestas: se guardan por aparato, reenviar corrige y el panel las muestra escapadas', async (t) => {
   await withApp(t, async ({ db, get, base }) => {
     const token = tokenOf(await (await get('/libreta-reunion')).text());
-    const r1 = await sendTo(base, token, { device: DEV, name: 'Laura', answers: { r3d: 'Acuerdo <i>claro</i>', r3e: 'Empezar el lunes', inventada: 'x' } });
+    const r1 = await sendTo(base, token, { device: DEV, name: 'Laura', answers: { r8d: 'Acuerdo <i>claro</i>', r8e: 'Empezar el lunes', inventada: 'x' } });
     assert.equal(r1.status, 204);
-    const r2 = await sendTo(base, token, { device: DEV, name: 'Laura V.', answers: { r3d: 'Versión corregida' } });
+    const r2 = await sendTo(base, token, { device: DEV, name: 'Laura V.', answers: { r8d: 'Versión corregida' } });
     assert.equal(r2.status, 204);
     const { rows } = await db.query('SELECT name, answers FROM libreta_reunion_respuestas');
     assert.equal(rows.length, 1);
     assert.equal(rows[0].name, 'Laura V.');
-    assert.deepEqual(rows[0].answers, { r3d: 'Versión corregida' });
+    assert.deepEqual(rows[0].answers, { r8d: 'Versión corregida' });
     const tema = await (await get('/libreta-reunion/respuestas')).text();
     assert.ok(tema.includes('Versión corregida') && tema.includes('Laura V.'));
     const panel = await (await get('/libreta-reunion')).text();
@@ -176,19 +184,19 @@ test('respuestas: rechaza sin nombre, vacías, aparato inválido, token malo o e
 test('respuestas: al enviar, también entran en las casillas de la libreta (la misma hoja, como el REDIL)', async (t) => {
   await withApp(t, async ({ db, get, base }) => {
     const token = tokenOf(await (await get('/libreta-reunion')).text());
-    await sendTo(base, token, { device: DEV, name: 'Laura', answers: { r3d: 'Acuerdo de Laura', g1: 'Fiesta: pendiente el lugar' } });
-    await sendTo(base, token, { device: 'otro-aparato-00000002', name: 'Pablo', answers: { r11a: 'Requerimiento de Pablo' } });
+    await sendTo(base, token, { device: DEV, name: 'Laura', answers: { r8d: 'Acuerdo de Laura', g1: 'Fiesta: pendiente el lugar' } });
+    await sendTo(base, token, { device: 'otro-aparato-00000002', name: 'Yanethsy', answers: { r12a: 'Requerimiento de Yanethsy' } });
     const d = await lr.loadAll(db);
-    assert.equal(d.r3d, 'Acuerdo de Laura');
+    assert.equal(d.r8d, 'Acuerdo de Laura');
     assert.equal(d.g1, 'Fiesta: pendiente el lugar');
-    assert.equal(d.r11a, 'Requerimiento de Pablo');
+    assert.equal(d.r12a, 'Requerimiento de Yanethsy');
     assert.equal(d.r1a, undefined); // lo no enviado no aparece
     const panel = await (await get('/libreta-reunion')).text();
-    assert.ok(panel.includes('Acuerdo de Laura') && panel.includes('Requerimiento de Pablo'));
+    assert.ok(panel.includes('Acuerdo de Laura') && panel.includes('Requerimiento de Yanethsy'));
     // Una casilla vacía en un reenvío no borra lo que ya entró a la hoja.
-    await sendTo(base, token, { device: DEV, name: 'Laura', answers: { r3d: 'Acuerdo corregido' } });
+    await sendTo(base, token, { device: DEV, name: 'Laura', answers: { r8d: 'Acuerdo corregido' } });
     const d2 = await lr.loadAll(db);
-    assert.equal(d2.r3d, 'Acuerdo corregido');
+    assert.equal(d2.r8d, 'Acuerdo corregido');
     assert.equal(d2.g1, 'Fiesta: pendiente el lugar');
   });
 });

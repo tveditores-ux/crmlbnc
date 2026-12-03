@@ -1,45 +1,52 @@
 'use strict';
 const crypto = require('crypto');
-const lideres = require('./libreta-lideres');
 
 /**
  * Libreta de la reunión: agenda persona a persona para la reunión de equipo, hermana de la
  * Libreta de líderes (mismo patrón de hoja, enlace y respuestas; tablas propias).
- * Van TODOS: los 7 líderes/coordinadores de la Libreta de líderes (con su punto expuesto y su
- * solución clave, tomados de ese módulo para no duplicar el dato) y el equipo pastoral
- * (Mesa Pastoral), que en aquella libreta no está. El equipo pastoral no tiene punto/solución
- * previos: su sección trae solo las casillas, vacías.
- * Por persona hay seis casillas: requerimiento del ministerio, avance de los últimos 15 días,
- * pendiente, acuerdo de hoy, primer paso y fecha, y revisión. Al inicio va la agenda general
- * de la reunión, con una casilla por pendiente.
+ * El contenido y el orden son los del PDF «Agenda de la reunión de hoy» (3 de diciembre de
+ * 2026): primero los pendientes generales y después las 12 personas, equipo pastoral primero (con Mari, de Alabanza, agregada a pedido de Eliezer tras el PDF)
+ * y luego los 7 líderes/coordinadores, cada una con su área cuando consta en la agenda.
+ * Por persona hay seis casillas ESCRIBIBLES con autoguardado, como en las demás libretas:
+ * requerimiento de su ministerio, avance de los últimos quince días, pendiente, acuerdo de
+ * hoy, primer paso y fecha, y revisión. Al inicio va la agenda general, con una casilla
+ * escribible por pendiente.
  */
 
 const PERSONAS = [
-  ...lideres.PERSONAS.map((p) => ({ n: p.n, name: p.name, punto: p.punto, solucion: p.solucion })),
-  { n: 8, name: 'Eliezer Alvarado', punto: null, solucion: null },
-  { n: 9, name: 'Pastor Sequera', punto: null, solucion: null },
-  { n: 10, name: 'Jesueth Belisario', punto: null, solucion: null },
-  { n: 11, name: 'Pablo Escalona', punto: null, solucion: null },
+  { n: 1, name: 'Eliezer Alvarado', area: null },
+  { n: 2, name: 'Pastor Sequera', area: 'Trabajo misionero en Nuarito' },
+  { n: 3, name: 'Jesueth Belisario', area: null },
+  { n: 4, name: 'Pablo Escalona', area: 'Coordina Matrimonios' },
+  { n: 5, name: 'Mary Terán de Alvarado (Mari)', area: 'Alabanza' },
+  { n: 6, name: 'Gabriel Alvarado', area: null },
+  { n: 7, name: 'Gabriel Sánchez', area: 'Líder de jóvenes' },
+  { n: 8, name: 'Laura Vargas', area: 'Lidera el ministerio de niños y hace los horarios de cada culto' },
+  { n: 9, name: 'Linda Hernández', area: 'Coordina Intercesión y Nueva Vida' },
+  { n: 10, name: 'Silmar Alvarado', area: null },
+  { n: 11, name: 'Yamilet Abarca de Escalona', area: 'Coordina Anfitriones, el Riel y los líderes de Matrimonios' },
+  { n: 12, name: 'Yanethsy Pauvil', area: 'Lidera a los líderes de grupos de cuidado' },
 ];
 
 const CAMPOS = [
-  ['a', 'Requerimiento del ministerio'],
-  ['b', 'Avance (últimos 15 días)'],
+  ['a', 'Requerimiento de su ministerio'],
+  ['b', 'Avance de los últimos quince días'],
   ['c', 'Pendiente'],
   ['d', 'Acuerdo de hoy'],
   ['e', 'Primer paso y fecha'],
   ['f', 'Revisión'],
 ];
 
-/** Agenda general de la reunión: pendientes comunes, cada uno con su casilla (claves g1…g3).
- * Sin fechas ni datos inventados: lo que falte se llena en la reunión. */
+/** Agenda general de la reunión: los tres pendientes del PDF de la agenda de hoy, cada uno con
+ * su nota y su casilla (claves g1…g3). Sin fechas ni datos inventados: lo que falte se llena
+ * en la reunión. */
 const AGENDA = [
-  { k: 'g1', title: 'Fiesta de gratitud', nota: 'Es próximamente: todo lo que implica.' },
-  { k: 'g2', title: 'Comunión de este domingo', nota: 'El tiempo de comunión y lo que cada ministerio requiere para ese día.' },
-  { k: 'g3', title: 'Requerimientos de cada ministerio', nota: 'Revisión general, ministerio por ministerio.' },
+  { k: 'g1', title: 'Fiesta de gratitud', nota: 'Es próximamente. Revisar todo lo que implica: fecha y hora, lugar, programa, responsables, invitados, comida, sonido y lo que cada ministerio aporta.', campo: 'Acuerdos y responsables' },
+  { k: 'g2', title: 'Comunión este domingo', nota: 'Revisar el tiempo de comunión y lo que cada ministerio requiere para ese día: elementos, preparación, orden del culto y responsables.', campo: 'Lo que requiere cada ministerio' },
+  { k: 'g3', title: 'Requerimientos de cada ministerio', nota: 'Revisión general según los requerimientos y los avances de los últimos quince días. Lo que salga aquí se completa después en la sección de cada persona.', campo: 'Notas de la revisión general' },
 ];
 
-/** Clave de la casilla `campo` de la persona `n`: r1a … r11f. */
+/** Clave de la casilla `campo` de la persona `n`: r1a … r12f. */
 const keyOf = (n, campo) => `r${n}${campo}`;
 
 /** Únicas claves aceptadas (el servidor no guarda nada fuera de esta lista). */
