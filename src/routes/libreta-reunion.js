@@ -9,9 +9,9 @@ const { CSS, REMOTE_CSS, squig } = require('./reunion-equipo');
 const ah = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
 /**
- * Las secciones de la hoja: primero los pendientes generales y después una por persona, con
- * su área cuando consta (solo lectura, dato en código) y las casillas ESCRIBIBLES que se
- * llenan y se guardan solas. `d` trae los valores guardados (vacío en la libreta del teléfono).
+ * Las secciones de la hoja: primero los pendientes generales y después una por persona, solo
+ * con su nombre (sin cargo ni área) y las casillas ESCRIBIBLES que se llenan y se guardan
+ * solas. `d` trae los valores guardados (vacío en la libreta del teléfono).
  */
 function sheet(d = {}) {
   const ta = (k, val) => `<textarea data-k="${k}" rows="3" spellcheck="false" autocomplete="off" aria-label="${esc(k)}">${esc(val || '')}</textarea>`;
@@ -23,7 +23,6 @@ function sheet(d = {}) {
   let seed = 11;
   for (const p of lr.PERSONAS) {
     h += `<section><h2>${p.n}. ${esc(p.name)}${squig((seed += 7))}</h2>`;
-    if (p.area) h += `<p class="lbl">Área o ministerio</p><p class="q" style="text-transform:none">${esc(p.area)}</p>`;
     for (const [c, l] of lr.CAMPOS) h += `<p class="lbl">${esc(l)}</p>${ta(lr.keyOf(p.n, c), d[lr.keyOf(p.n, c)])}`;
     h += '</section>';
   }
@@ -112,7 +111,6 @@ function compile(d) {
   o.push('');
   for (const p of lr.PERSONAS) {
     o.push(`${p.n}. ${p.name.toUpperCase()}`);
-    if (p.area) o.push(`Área o ministerio: ${p.area}`);
     for (const [c, l] of lr.CAMPOS) o.push(`${l}:`, v(lr.keyOf(p.n, c)));
     o.push('');
   }
@@ -138,7 +136,7 @@ function libretaReunionRouter(ctx) {
       const url = `${String(config.publicUrl || '').replace(/\/$/, '')}/libreta-reunion/${link.token}`;
       const body = `<style>${CSS}</style>
         <h1>Libreta de la reunión</h1>
-        <p class="sub">La agenda de la reunión de hoy, persona por persona: primero los pendientes generales y después el equipo pastoral y los líderes, cada uno con su área cuando consta. Lo que se escribe en las casillas se guarda solo y lo ve cualquiera que entre al panel.</p>
+        <p class="sub">La agenda de la reunión de hoy, persona por persona: primero los pendientes generales y después el equipo pastoral y los líderes, cada uno solo con su nombre. Lo que se escribe en las casillas se guarda solo y lo ve cualquiera que entre al panel.</p>
         <div class="card">
           <h2 style="margin-top:0">Libreta para el equipo</h2>
           <p class="muted" style="margin:0 0 10px">Envía este enlace por WhatsApp: cada persona abre solo esta libreta en el teléfono, sin entrar al CRM. Lo que escribe se queda en su teléfono hasta que toque «Enviar a la iglesia»; entonces entra aquí mismo, en las casillas de esta libreta, y queda también en <a href="/libreta-reunion/respuestas">Respuestas de la reunión (${nResp})</a>.</p>

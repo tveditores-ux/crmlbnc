@@ -5,8 +5,9 @@ const crypto = require('crypto');
  * Libreta de la reunión: agenda persona a persona para la reunión de equipo, hermana de la
  * Libreta de líderes (mismo patrón de hoja, enlace y respuestas; tablas propias).
  * El contenido y el orden son los del PDF «Agenda de la reunión de hoy» (3 de diciembre de
- * 2026): primero los pendientes generales y después las 12 personas, equipo pastoral primero (con Mari, de Alabanza, agregada a pedido de Eliezer tras el PDF)
- * y luego los 7 líderes/coordinadores, cada una con su área cuando consta en la agenda.
+ * 2026): primero los pendientes generales y después las 12 personas, equipo pastoral primero (con Mari agregada a pedido de Eliezer tras el PDF)
+ * y luego los 7 líderes/coordinadores. Todas aparecen solo con su nombre, sin cargo, área
+ * ni ministerio junto al nombre (pedido de Eliezer: que nadie lo tenga).
  * Por persona hay seis casillas ESCRIBIBLES con autoguardado, como en las demás libretas:
  * requerimiento de su ministerio, avance de los últimos quince días, pendiente, acuerdo de
  * hoy, primer paso y fecha, y revisión. Al inicio va la agenda general, con una casilla
@@ -14,18 +15,18 @@ const crypto = require('crypto');
  */
 
 const PERSONAS = [
-  { n: 1, name: 'Eliezer Alvarado', area: null },
-  { n: 2, name: 'Pastor Sequera', area: 'Trabajo misionero en Nuarito' },
-  { n: 3, name: 'Jesueth Belisario', area: null },
-  { n: 4, name: 'Pablo Escalona', area: 'Coordina Matrimonios' },
-  { n: 5, name: 'Mary Terán de Alvarado (Mari)', area: 'Alabanza' },
-  { n: 6, name: 'Gabriel Alvarado', area: null },
-  { n: 7, name: 'Gabriel Sánchez', area: 'Líder de jóvenes' },
-  { n: 8, name: 'Laura Vargas', area: 'Lidera el ministerio de niños y hace los horarios de cada culto' },
-  { n: 9, name: 'Linda Hernández', area: 'Coordina Intercesión y Nueva Vida' },
-  { n: 10, name: 'Silmar Alvarado', area: null },
-  { n: 11, name: 'Yamilet Abarca de Escalona', area: 'Coordina Anfitriones, el Riel y los líderes de Matrimonios' },
-  { n: 12, name: 'Yanethsy Pauvil', area: 'Lidera a los líderes de grupos de cuidado' },
+  { n: 1, name: 'Eliezer Alvarado' },
+  { n: 2, name: 'Pastor Sequera' },
+  { n: 3, name: 'Jesueth Belisario' },
+  { n: 4, name: 'Pablo Escalona' },
+  { n: 5, name: 'Mary Terán de Alvarado (Mari)' },
+  { n: 6, name: 'Gabriel Alvarado' },
+  { n: 7, name: 'Gabriel Sánchez' },
+  { n: 8, name: 'Laura Vargas' },
+  { n: 9, name: 'Linda Hernández' },
+  { n: 10, name: 'Silmar Alvarado' },
+  { n: 11, name: 'Yamilet Abarca de Escalona' },
+  { n: 12, name: 'Yanethsy Pauvil' },
 ];
 
 const CAMPOS = [
