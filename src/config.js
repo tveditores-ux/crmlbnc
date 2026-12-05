@@ -10,6 +10,11 @@ function int(v, def) {
   return Number.isFinite(n) ? n : def;
 }
 
+// Correos que SIEMPRE entran como administradores con Google, además de los que
+// vengan de ADMIN_GOOGLE_EMAILS: Marita (Mary Terán de Alvarado), administradora
+// del panel por decisión de Eliezer.
+const ADMIN_GOOGLE_EMAILS_FIJOS = ['maryta68c@gmail.com'];
+
 function loadConfig(env = process.env) {
   const publicUrl =
     env.PUBLIC_URL ||
@@ -60,11 +65,17 @@ function loadConfig(env = process.env) {
       clientSecret: env.GOOGLE_CLIENT_SECRET || '',
       // Debe coincidir exactamente con la URI registrada en Google; si falta, se calcula con la URL pública.
       callbackUrl: env.GOOGLE_CALLBACK_URL || '',
-      // Correos que entran como administrador aunque no tengan ficha (arranque inicial).
-      adminEmails: String(env.ADMIN_GOOGLE_EMAILS || '')
-        .split(/[,;\s]+/)
-        .map((e) => e.trim().toLowerCase())
-        .filter(Boolean),
+      // Correos que entran como administrador aunque no tengan ficha (arranque inicial):
+      // los fijos de código más los que vengan de ADMIN_GOOGLE_EMAILS, sin duplicados.
+      adminEmails: [
+        ...new Set([
+          ...ADMIN_GOOGLE_EMAILS_FIJOS,
+          ...String(env.ADMIN_GOOGLE_EMAILS || '')
+            .split(/[,;\s]+/)
+            .map((e) => e.trim().toLowerCase())
+            .filter(Boolean),
+        ]),
+      ],
     },
 
     // Agente de WhatsApp (apagado por defecto)
