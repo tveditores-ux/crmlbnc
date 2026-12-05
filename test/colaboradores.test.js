@@ -4,7 +4,14 @@ const assert = require('node:assert/strict');
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
-const { colaboradoresRouter, pestanaColaboradores, COLABORADORES_EMAIL } = require('../src/routes/colaboradores');
+const {
+  colaboradoresRouter,
+  pestanaColaboradores,
+  COLABORADORES_EMAIL,
+  COLABORADORES_EMAILS,
+} = require('../src/routes/colaboradores');
+
+const MARITA_EMAIL = 'maryta68c@gmail.com';
 
 const config = { churchName: 'Iglesia de Prueba', dryRun: false };
 
@@ -35,12 +42,20 @@ async function withServer(fn) {
   }
 }
 
-test('colaboradores: la libreta solo se sirve a la sesión de Eliezer', async () => {
+test('colaboradores: la lista de correos autorizados es solo Eliezer y Marita', () => {
+  assert.deepEqual(COLABORADORES_EMAILS, ['eliezeralvarado@gmail.com', 'maryta68c@gmail.com']);
+});
+
+test('colaboradores: la libreta solo se sirve a las sesiones autorizadas', async () => {
   const esperada = fs.readFileSync(path.join(__dirname, '..', 'src', 'colaboradores-libreta.html'), 'utf8');
   await withServer(async (base) => {
     const ok = await fetch(`${base}/colaboradores`, { headers: { 'x-test-email': COLABORADORES_EMAIL } });
     assert.equal(ok.status, 200);
     assert.equal(await ok.text(), esperada);
+
+    const marita = await fetch(`${base}/colaboradores`, { headers: { 'x-test-email': MARITA_EMAIL } });
+    assert.equal(marita.status, 200);
+    assert.equal(await marita.text(), esperada);
 
     const otro = await fetch(`${base}/colaboradores`, { headers: { 'x-test-email': 'otra.persona@gmail.com' } });
     assert.equal(otro.status, 404);
@@ -50,10 +65,13 @@ test('colaboradores: la libreta solo se sirve a la sesión de Eliezer', async ()
   });
 });
 
-test('colaboradores: la pestaña solo aparece en el menú de la sesión de Eliezer', async () => {
+test('colaboradores: la pestaña solo aparece en el menú de las sesiones autorizadas', async () => {
   await withServer(async (base) => {
     const suya = await (await fetch(`${base}/inicio`, { headers: { 'x-test-email': COLABORADORES_EMAIL } })).text();
     assert.ok(suya.includes('<a href="/colaboradores">Colaboradores</a>'), 'su menú trae la pestaña');
+
+    const deMarita = await (await fetch(`${base}/inicio`, { headers: { 'x-test-email': MARITA_EMAIL } })).text();
+    assert.ok(deMarita.includes('<a href="/colaboradores">Colaboradores</a>'), 'el menú de Marita trae la pestaña');
 
     const ajena = await (await fetch(`${base}/inicio`, { headers: { 'x-test-email': 'otra.persona@gmail.com' } })).text();
     assert.ok(!ajena.includes('/colaboradores'), 'el menú de otros no trae la pestaña');
