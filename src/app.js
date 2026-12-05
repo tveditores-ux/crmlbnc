@@ -45,6 +45,7 @@ const { configuracionRouter } = require('./routes/configuracion');
 const { calendarRouter } = require('./routes/calendar');
 const { graceRemotoRouter } = require('./routes/grace-remoto');
 const { oracionRouter } = require('./routes/oracion');
+const { colaboradoresRouter, pestanaColaboradores } = require('./routes/colaboradores');
 const { layout } = require('./views/layout');
 const { esc } = require('./util');
 const auth = require('./auth');
@@ -152,10 +153,17 @@ function createApp(ctx) {
   // Todo lo demás requiere sesión.
   app.use((req, res, next) => {
     const cookies = auth.parseCookies(req.headers.cookie);
-    if (auth.verifySession(cookies[auth.COOKIE], config.sessionSecret)) return next();
+    const session = auth.readSession(cookies[auth.COOKIE], config.sessionSecret);
+    if (session) {
+      req.session = session; // datos de la sesión (role, pid y, con Google, email) para quien los necesite
+      return next();
+    }
     if (req.method === 'GET') return res.redirect(303, '/entrar');
     res.sendStatus(401);
   });
+
+  // Pestaña «Colaboradores»: solo aparece en el menú de la sesión de Eliezer.
+  app.use(pestanaColaboradores);
 
   app.use(conversationsRouter(ctx));
   app.use(asistenteRouter(ctx));
@@ -185,6 +193,7 @@ function createApp(ctx) {
   app.use(calendarRouter(ctx));
   app.use(graceRemotoRouter(ctx));
   app.use(oracionRouter(ctx));
+  app.use(colaboradoresRouter(ctx));
   app.use(configuracionRouter(ctx));
   app.use(adminRouter(ctx));
 

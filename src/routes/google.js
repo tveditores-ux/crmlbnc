@@ -100,7 +100,7 @@ function googleRouter(ctx, { fetchImpl = globalThis.fetch } = {}) {
       const email = String(claims.email).toLowerCase();
       let session;
       if ((g.adminEmails || []).includes(email)) {
-        session = auth.makeSession(config.sessionSecret, Date.now(), { role: 'admin', pid: null });
+        session = auth.makeSession(config.sessionSecret, Date.now(), { role: 'admin', pid: null, email });
       } else {
         const { rows } = await db.query(
           `SELECT id, full_name, access_level, active FROM people WHERE lower(google_email) = lower($1) LIMIT 1`,
@@ -110,7 +110,7 @@ function googleRouter(ctx, { fetchImpl = globalThis.fetch } = {}) {
         if (!p || !p.active || p.access_level !== 'admin') {
           return failPage(res, 'Este correo no tiene acceso al panel. Pídele a un pastor que lo agregue en tu ficha.');
         }
-        session = auth.makeSession(config.sessionSecret, Date.now(), { role: p.access_level, pid: p.id });
+        session = auth.makeSession(config.sessionSecret, Date.now(), { role: p.access_level, pid: p.id, email });
       }
       res.setHeader('Set-Cookie', [
         `${auth.COOKIE}=${session}; ${cookieFlags}; Max-Age=${auth.MAX_AGE_MS / 1000}`,
