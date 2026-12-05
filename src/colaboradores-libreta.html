@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Libreta Colaboradores de Dios</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#f3eee0;
+        --bg-soft:#faf6ea;
+        --surface:#fffdf6;
+        --surface-2:#f7f1de;
+        --ink:#26301c;
+        --ink-2:#4c5638;
+        --muted:#6d7358;
+        --line:#ddd2b2;
+        --line-strong:#c9b87e;
+        --olive:#5c6b34;
+        --olive-deep:#3e4d22;
+        --gold:#a87c1f;
+        --gold-bright:#c9a227;
+        --gold-soft:#f1e5bd;
+        --nacar:#fbf7ea;
+        --nacar-2:#f5edd3;
+        --shadow:0 10px 28px rgba(62,66,32,.13);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#171a10;
+          --bg-soft:#1d2113;
+          --surface:#232819;
+          --surface-2:#2a301d;
+          --ink:#f0ead2;
+          --ink-2:#d5dcbc;
+          --muted:#a9b08d;
+          --line:#454d2e;
+          --line-strong:#6b743f;
+          --olive:#b3c078;
+          --olive-deep:#d8e2a8;
+          --gold:#d9b64f;
+          --gold-bright:#e8cb6d;
+          --gold-soft:#3a3418;
+          --shadow:0 10px 28px rgba(0,0,0,.45);
+        }
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:auto}
+      body{
+        margin:0;
+        background:
+          radial-gradient(1100px 500px at 85% -80px, rgba(201,162,39,.14), transparent 60%),
+          radial-gradient(800px 420px at -120px 30%, rgba(92,107,52,.10), transparent 60%),
+          var(--bg);
+        color:var(--ink);
+        font-family:"Lora", Georgia, serif;
+        -webkit-font-smoothing:antialiased;
+      }
+      button{font-family:inherit; cursor:pointer; min-height:44px}
+
+      /* ---------- Rol de números (solo navegación) ---------- */
+      .topbar{
+        position:fixed; top:0; left:0; right:0; z-index:60;
+        background:var(--bg);
+        border-bottom:1px solid var(--line);
+      }
+      body{padding-top:64px}
+      .rol{
+        max-width:880px; margin:0 auto; padding:9px 14px;
+        display:flex; gap:7px; overflow-x:auto; scrollbar-width:none;
+        -webkit-overflow-scrolling:touch;
+      }
+      .rol::-webkit-scrollbar{display:none}
+      .rol button{
+        flex:0 0 auto; width:44px; height:44px; min-height:44px; border-radius:50%;
+        border:1.5px solid var(--line-strong); background:var(--surface);
+        color:var(--ink-2); font-weight:800; font-size:.95rem;
+        font-family:"Public Sans", system-ui, sans-serif;
+        display:flex; align-items:center; justify-content:center;
+      }
+      .rol button.vista{border-color:var(--gold-bright); background:var(--gold-soft)}
+      .rol button.actual{
+        background:var(--olive); border-color:var(--olive); color:#fff;
+        box-shadow:0 0 0 3px color-mix(in srgb, var(--gold-bright) 55%, transparent);
+      }
+      @media (prefers-color-scheme: dark){
+        .rol button.actual{color:#171a10}
+      }
+
+      main{max-width:880px; margin:0 auto; padding:26px 18px 120px}
+
+      /* ---------- Texto ---------- */
+      .doc h1{
+        font-family:"Cormorant Garamond", serif; font-weight:700;
+        font-size:clamp(2.1rem, 6vw, 3rem); line-height:1.05; margin:0 0 26px;
+        color:var(--olive-deep); text-align:center;
+      }
+      .doc h2{
+        font-family:"Cormorant Garamond", serif; font-weight:700;
+        font-size:clamp(1.55rem, 4.4vw, 2rem); line-height:1.15;
+        color:var(--olive-deep); margin:44px 0 14px;
+        padding-bottom:8px; border-bottom:2px solid var(--gold-bright);
+      }
+      .doc h3{
+        font-family:"Cormorant Garamond", serif; font-weight:700;
+        font-size:clamp(1.3rem, 3.8vw, 1.6rem); line-height:1.2;
+        color:var(--olive-deep); margin:32px 0 10px;
+      }
+      .doc .ref{
+        font-family:"Public Sans", system-ui, sans-serif; font-weight:800;
+        font-size:1rem; color:var(--gold); margin:22px 0 6px;
+      }
+      .doc .verso{
+        font-size:1.13rem; line-height:1.65; font-style:italic;
+        color:var(--ink); margin:0 0 14px;
+        background:var(--surface); border:1px solid var(--line);
+        border-radius:12px; padding:14px 18px;
+      }
+      .doc ul{margin:0 0 16px; padding-left:1.3em; font-size:1.08rem; line-height:1.65}
+      .doc li{margin:.35em 0}
+
+      /* ---------- Pantalla dentro del texto ---------- */
+      figure.pantalla-fig{
+        margin:20px 0 30px; position:relative;
+        scroll-margin-top:80px;
+      }
+      .fig-num{
+        position:absolute; top:-13px; left:14px; z-index:3;
+        width:30px; height:30px; border-radius:50%;
+        background:var(--olive); color:#fff;
+        font-family:"Public Sans", system-ui, sans-serif; font-weight:800; font-size:.88rem;
+        display:flex; align-items:center; justify-content:center;
+        box-shadow:var(--shadow);
+      }
+      @media (prefers-color-scheme: dark){ .fig-num{color:#171a10; background:var(--gold-bright)} }
+      figure.pantalla-fig.actual .pantalla{outline-color:var(--gold-bright); outline-width:3px}
+      .pantalla{
+        position:relative; aspect-ratio:16/9; width:100%;
+        background:linear-gradient(160deg, var(--nacar) 0%, var(--nacar-2) 100%);
+        border:2px solid #5c6b34; border-radius:10px;
+        outline:1.5px solid #c9a227; outline-offset:4px;
+        display:flex; flex-direction:column; align-items:center; justify-content:center;
+        text-align:center; padding:7% 8% 12%; color:#2f4423; overflow:hidden;
+        margin:0;
+      }
+      .pantalla::before{
+        content:""; position:absolute; top:0; left:0; right:0; height:9%;
+        background:linear-gradient(90deg, #5c6b34, #77894a 55%, #a87c1f);
+      }
+      .pantalla .p-titulo{
+        font-family:"Cormorant Garamond", serif; font-weight:700;
+        font-size:clamp(1.15rem, 3.4vw, 1.7rem); line-height:1.12; color:#3e4d22;
+        margin:0 0 .45em;
+      }
+      .pantalla .p-titulo.grande{font-size:clamp(1.6rem, 5vw, 2.5rem)}
+      .pantalla .p-punto{
+        font-family:"Public Sans", sans-serif; font-weight:800; letter-spacing:.28em;
+        font-size:clamp(.62rem, 1.6vw, .8rem); color:#a87c1f; margin:0 0 .5em; text-transform:uppercase;
+      }
+      .pantalla .p-verso{
+        font-family:"Lora", serif; font-size:clamp(.95rem, 2.6vw, 1.28rem);
+        line-height:1.45; color:#2f4423; margin:0; max-width:34em;
+      }
+      .pantalla .p-lista{
+        font-family:"Lora", serif; font-size:clamp(.95rem, 2.6vw, 1.25rem);
+        line-height:1.5; color:#2f4423; margin:0; padding:0; list-style:none;
+      }
+      .pantalla .p-lista li{margin:.12em 0}
+      .pantalla .p-ref{
+        position:absolute; right:6%; bottom:5%;
+        font-family:"Lora", serif; font-style:italic; font-weight:600;
+        color:#a87c1f; font-size:clamp(.8rem, 2.2vw, 1.02rem);
+      }
+      .pantalla .p-continua{
+        position:absolute; left:6%; bottom:5%;
+        font-family:"Public Sans", sans-serif; font-weight:700;
+        color:#77894a; font-size:clamp(.68rem, 1.8vw, .8rem); letter-spacing:.06em;
+      }
+
+      /* ---------- Anterior / siguiente ---------- */
+      .flotante{
+        position:fixed; left:50%; transform:translateX(-50%); bottom:14px; z-index:60;
+        display:flex; gap:8px; background:var(--surface);
+        border:1px solid var(--line-strong); border-radius:99px; padding:6px;
+        box-shadow:var(--shadow);
+      }
+      .flotante button{
+        border:none; border-radius:50%; width:52px; height:52px; min-height:52px;
+        background:transparent; color:var(--olive-deep); font-size:1.35rem; line-height:1;
+        display:flex; align-items:center; justify-content:center;
+      }
+      .flotante button.principal{background:var(--olive); color:#fff}
+      @media (prefers-color-scheme: dark){ .flotante button.principal{color:#171a10; background:var(--gold-bright)} }
+      .flotante button:disabled{opacity:.38}
+
+      @media print{
+        .topbar, .flotante{display:none !important}
+        body{padding-top:0; background:#fff}
+        figure.pantalla-fig{break-inside:avoid}
+      }
+    </style>
+  </head>
+  <body>
+
+    <header class="topbar">
+      <nav class="rol" id="rol" aria-label="Ir directo a una pantalla"></nav>
+    </header>
+
+    <main class="doc">
+
+      <h1>Colaboradores de Dios</h1>
+
+      <figure class="pantalla-fig" id="p1" data-n="1">
+        <span class="fig-num">1</span>
+        <div class="pantalla">
+          <p class="p-titulo grande">Colaboradores de Dios</p>
+          <p class="p-verso">«En efecto, nosotros somos colaboradores al servicio de Dios»</p>
+          <span class="p-ref">1 Corintios 3:9</span>
+        </div>
+      </figure>
+
+      <h3>Buena noticia para abrir</h3>
+      <p class="ref">Juan 15:16</p>
+      <p class="verso">No me escogieron ustedes a mí, sino que yo los escogí a ustedes y los comisioné para que vayan y den fruto, un fruto que perdure. Así el Padre les dará todo lo que pidan en mi nombre.</p>
+
+      <h3>Texto base</h3>
+
+      <figure class="pantalla-fig" id="p2" data-n="2">
+        <span class="fig-num">2</span>
+        <div class="pantalla">
+          <p class="p-verso">En efecto, nosotros somos colaboradores al servicio de Dios; y ustedes son el campo de cultivo de Dios, son el edificio de Dios.</p>
+          <span class="p-ref">1 Corintios 3:9</span>
+        </div>
+      </figure>
+
+      <ul>
+        <li>Synergós: syn, junto a, y ergon, obra. El que trabaja junto con otro.</li>
+        <li>Dios es quien da el crecimiento.</li>
+        <li>La misma palabra: Priscila y Aquila, «mis colaboradores en Cristo Jesús» (Romanos 16:3). «Colaboradores por el reino de Dios» (Colosenses 4:11).</li>
+      </ul>
+
+      <h2>Introducción: los fundamentos</h2>
+      <ul>
+        <li>La iglesia no es un diseño humano: es diseño divino.</li>
+        <li>Cinco fundamentos: Cristo, la iglesia, el reino, el nuevo pacto y la gracia.</li>
+        <li>Sobre ellos se edifica y se colabora en todo lo que hacemos.</li>
+        <li>No se lidera desde el vacío.</li>
+        <li>Todo líder es un colaborador: colabora en la edificación del cuerpo.</li>
+      </ul>
+
+      <figure class="pantalla-fig" id="p3" data-n="3">
+        <span class="fig-num">3</span>
+        <div class="pantalla">
+          <p class="p-titulo">Los Cinco Fundamentos</p>
+          <ul class="p-lista"><li>Cristo</li><li>La iglesia</li><li>El reino</li><li>El nuevo pacto</li><li>La gracia</li></ul>
+        </div>
+      </figure>
+
+      <figure class="pantalla-fig" id="p4" data-n="4">
+        <span class="fig-num">4</span>
+        <div class="pantalla">
+          <p class="p-titulo">Capacitar Para La Obra De Servicio</p>
+          <p class="p-verso">Él mismo constituyó a unos como apóstoles; a otros, profetas; a otros, evangelistas; y a otros, pastores y maestros, a fin de…</p>
+          <span class="p-continua">CONTINÚA →</span>
+        </div>
+      </figure>
+
+      <figure class="pantalla-fig" id="p5" data-n="5">
+        <span class="fig-num">5</span>
+        <div class="pantalla">
+          <p class="p-titulo">Capacitar Para La Obra De Servicio</p>
+          <p class="p-verso">capacitar al pueblo de Dios para la obra de servicio, para edificar el cuerpo de Cristo.</p>
+          <span class="p-ref">Efesios 4:11-12</span>
+        </div>
+      </figure>
+
+      <ul>
+        <li>El líder capacita al pueblo. No lo hace todo él.</li>
+      </ul>
+
+      <h3>El diagnóstico</h3>
+      <ul>
+        <li>La semilla puede ser robada.</li>
+        <li>Puede ser ahogada por los afanes de la vida y las riquezas.</li>
+        <li>Puede ser quemada bajo la presión.</li>
+        <li>Y puede dar fruto.</li>
+        <li>Hay momentos de agobio, de distracción y de ataque.</li>
+        <li>Eso no significa que no estemos siendo formados, ni que no hayamos sido llamados.</li>
+      </ul>
+
+      <figure class="pantalla-fig" id="p6" data-n="6">
+        <span class="fig-num">6</span>
+        <div class="pantalla">
+          <p class="p-titulo">El Diagnóstico: La Semilla</p>
+          <ul class="p-lista"><li>Puede ser robada</li><li>Puede ser ahogada por los afanes de la vida</li><li>Puede ser quemada bajo la presión</li><li>Y puede dar fruto</li></ul>
+        </div>
+      </figure>
+
+      <h2>Punto 1: Colaboramos desde la gracia recibida</h2>
+
+      <figure class="pantalla-fig" id="p7" data-n="7">
+        <span class="fig-num">7</span>
+        <div class="pantalla">
+          <p class="p-punto">Punto 1</p>
+          <p class="p-titulo grande">Colaboramos desde la gracia recibida</p>
+        </div>
+      </figure>
+
+      <figure class="pantalla-fig" id="p8" data-n="8">
+        <span class="fig-num">8</span>
+        <div class="pantalla">
+          <p class="p-titulo">Colaboramos Desde La Gracia Recibida</p>
+          <p class="p-verso">Nosotros, colaboradores de Dios, les rogamos que no reciban su gracia en vano.</p>
+          <span class="p-ref">2 Corintios 6:1</span>
+        </div>
+      </figure>
+
+      <ul>
+        <li>Colaborar con Dios nace de administrar bien la gracia recibida.</li>
+      </ul>
+
+      <figure class="pantalla-fig" id="p9" data-n="9">
+        <span class="fig-num">9</span>
+        <div class="pantalla">
+          <p class="p-titulo">Salvados Por Gracia</p>
+          <p class="p-verso">8 Porque por gracia ustedes han sido salvados mediante la fe.</p>
+          <span class="p-continua">CONTINÚA →</span>
+        </div>
+      </figure>
+
+      <figure class="pantalla-fig" id="p10" data-n="10">
+        <span class="fig-num">10</span>
+        <div class="pantalla">
+          <p class="p-titulo">Salvados Por Gracia</p>
+          <p class="p-verso">Esto no procede de ustedes, sino que es el regalo de Dios y 9 no por obras, para que nadie se jacte.</p>
+          <span class="p-continua">CONTINÚA →</span>
+        </div>
+      </figure>
+
+      <figure class="pantalla-fig" id="p11" data-n="11">
+        <span class="fig-num">11</span>
+        <div class="pantalla">
+          <p class="p-titulo">Salvados Por Gracia</p>
+          <p class="p-verso">10 Porque somos hechura de Dios, creados en Cristo Jesús para buenas obras, las cuales Dios dispuso de antemano a fin de que las pongamos en práctica.</p>
+          <span class="p-ref">Efesios 2:8-10</span>
+        </div>
+      </figure>
+
+      <h3>Creados y formados</h3>
+
+      <figure class="pantalla-fig" id="p12" data-n="12">
+        <span class="fig-num">12</span>
+        <div class="pantalla">
+          <p class="p-titulo">Creados</p>
+          <p class="p-verso">Y Dios creó al ser humano a su imagen; lo creó a imagen de Dios; hombre y mujer los creó.</p>
+          <span class="p-ref">Génesis 1:27</span>
+        </div>
+      </figure>
+
+      <figure class="pantalla-fig" id="p13" data-n="13">
+        <span class="fig-num">13</span>
+        <div class="pantalla">
+          <p class="p-titulo">Formados</p>
+          <p class="p-verso">Y Dios el Señor formó al ser humano del polvo del suelo; entonces sopló en su nariz aliento de vida y el hombre se convirtió en un ser viviente.</p>
+          <span class="p-ref">Génesis 2:7</span>
+        </div>
+      </figure>
+
+      <ul>
+        <li>En Cristo somos nueva creación, nueva humanidad: creados y formados.</li>
+      </ul>
+
+      <figure class="pantalla-fig" id="p14" data-n="14">
+        <span class="fig-num">14</span>
+        <div class="pantalla">
+          <p class="p-titulo">Nueva Creación</p>
+          <p class="p-verso">Por lo tanto, si alguno está en Cristo, es una nueva creación. ¡Lo viejo ha pasado, ha llegado ya lo nuevo!</p>
+          <span class="p-ref">2 Corintios 5:17</span>
+        </div>
+      </figure>
+
+      <ul>
+        <li>Colaboramos en la parte de formados, no en la de creados.</li>
+        <li>Colaboramos en la formación y transformación de las personas.</li>
+        <li>Formados para buenas obras, preparadas de antemano.</li>
+      </ul>
+
+      <h3>Formados en un reino completo</h3>
+      <ul>
+        <li>Todo lo que necesitamos ya está: se nos va manifestando y lo vamos tomando al avanzar.</li>
+        <li>Por gracia: creados, formados, administradores y colaboradores.</li>
+      </ul>
+
+      <figure class="pantalla-fig" id="p15" data-n="15">
+        <span class="fig-num">15</span>
+        <div class="pantalla">
+          <p class="p-titulo">Administradores De La Gracia</p>
+          <p class="p-verso">Cada uno ponga al servicio de los demás el don que haya recibido, administrando bien la gracia de Dios en sus diversas formas.</p>
+          <span class="p-ref">1 Pedro 4:10</span>
+        </div>
+      </figure>
+
+      <ul>
+        <li>La gracia no es solo para disfrutarla: es para administrarla a otros.</li>
+      </ul>
+
+      <figure class="pantalla-fig" id="p16" data-n="16">
+        <span class="fig-num">16</span>
+        <div class="pantalla">
+          <p class="p-titulo">Dignos De Confianza</p>
+          <p class="p-verso">Ahora bien, a los que reciben un encargo se les exige que demuestren ser dignos de confianza.</p>
+          <span class="p-ref">1 Corintios 4:2</span>
+        </div>
+      </figure>
+
+      <h2>Punto 2: Colaboramos con fe</h2>
+
+      <figure class="pantalla-fig" id="p17" data-n="17">
+        <span class="fig-num">17</span>
+        <div class="pantalla">
+          <p class="p-punto">Punto 2</p>
+          <p class="p-titulo grande">Colaboramos con fe</p>
+        </div>
+      </figure>
+
+      <ul>
+        <li>No puedo servir a un Dios en el que no creo.</li>
+        <li>Una cosa es creer para salvación y otra es creer para la vida.</li>
+      </ul>
+
+      <figure class="pantalla-fig" id="p18" data-n="18">
+        <span class="fig-num">18</span>
+        <div class="pantalla">
+          <p class="p-titulo">Colaboramos Con Fe</p>
+          <p class="p-verso">En realidad, sin fe es imposible agradar a Dios, ya que cualquiera que se acerca a Dios tiene que creer que él existe y que recompensa a quienes lo buscan.</p>
+          <span class="p-ref">Hebreos 11:6</span>
+        </div>
+      </figure>
+
+      <ul>
+        <li>La fe para salvación ya la tienen.</li>
+        <li>La confianza es para lo que Dios dice que hará.</li>
+        <li>Si Dios me llamó, tengo la capacidad, los recursos y el llamado.</li>
+      </ul>
+
+      <h3>Confiar en los dones</h3>
+      <ul>
+        <li>Confiar en los dones que tengo y en los dones del otro.</li>
+        <li>No podemos dejar el vacío: algo va a dejar de hacerse.</li>
+      </ul>
+
+      <h3>La fe para la vida personal</h3>
+      <ul>
+        <li>Luchamos con nuestros recursos, nuestras necesidades, nuestros logros.</li>
+        <li>La tentación: «tengo que dedicarme a lo mío».</li>
+        <li>Jesús envió a los suyos sin llevar de más: eso iba a estar allí.</li>
+      </ul>
+
+      <figure class="pantalla-fig" id="p19" data-n="19">
+        <span class="fig-num">19</span>
+        <div class="pantalla">
+          <p class="p-titulo">Sin Llevar De Más</p>
+          <p class="p-verso">No lleven monedero ni bolsa ni sandalias; tampoco se detengan a saludar a nadie por el camino.</p>
+          <span class="p-ref">Lucas 10:4</span>
+        </div>
+      </figure>
+
+      <h2>Punto 3: Colaboramos para Cristo</h2>
+
+      <figure class="pantalla-fig" id="p20" data-n="20">
+        <span class="fig-num">20</span>
+        <div class="pantalla">
+          <p class="p-punto">Punto 3</p>
+          <p class="p-titulo grande">Colaboramos para Cristo</p>
+        </div>
+      </figure>
+
+      <ul>
+        <li>El trabajo es hacia las personas, pero el servicio es hacia Dios.</li>
+        <li>No dependemos de la aprobación de las personas.</li>
+        <li>Servimos como hijos, no como siervos, en el nuevo pacto.</li>
+        <li>No servimos para recibir aprobación, amor o provisión: servimos desde la plenitud en Cristo.</li>
+      </ul>
+
+      <h3>Embajadores de Cristo</h3>
+
+      <figure class="pantalla-fig" id="p21" data-n="21">
+        <span class="fig-num">21</span>
+        <div class="pantalla">
+          <p class="p-titulo">Colaboramos Para Cristo</p>
+          <p class="p-verso">19 Esto es, que en Cristo, Dios estaba reconciliando al mundo consigo mismo, no tomándole en cuenta sus pecados, y que a nosotros nos encargó el mensaje de la reconciliación.</p>
+          <span class="p-continua">CONTINÚA →</span>
+        </div>
+      </figure>
+
+      <figure class="pantalla-fig" id="p22" data-n="22">
+        <span class="fig-num">22</span>
+        <div class="pantalla">
+          <p class="p-titulo">Colaboramos Para Cristo</p>
+          <p class="p-verso">20 Así que somos embajadores de Cristo, como si Dios los exhortara a ustedes por medio de nosotros: «En nombre de Cristo les rogamos que se reconcilien con Dios».</p>
+          <span class="p-ref">2 Corintios 5:19-20</span>
+        </div>
+      </figure>
+
+      <ul>
+        <li>El embajador no habla en nombre propio: representa a Cristo.</li>
+      </ul>
+
+      <h3>Siervo de Cristo, no de la gente</h3>
+      <ul>
+        <li>Aquí sí aplica siervo: Pablo, siervo de Jesucristo.</li>
+        <li>Si yo sirvo es a Cristo, no los sirvo a ustedes.</li>
+        <li>No como esclavo: un siervo libre, el que decidía quedarse porque estaba en casa.</li>
+        <li>Tenemos la libertad para no seguirlo y la libertad para permanecer. El que permanece lleva fruto.</li>
+      </ul>
+
+      <h3>Pastorear sirviendo</h3>
+
+      <figure class="pantalla-fig" id="p23" data-n="23">
+        <span class="fig-num">23</span>
+        <div class="pantalla">
+          <p class="p-titulo">Pastorear Sirviendo</p>
+          <p class="p-verso">Pastoreen el rebaño de Dios que está a su cargo, no por obligación ni por ambición de dinero, sino con deseo de servir, como Dios…</p>
+          <span class="p-continua">CONTINÚA →</span>
+        </div>
+      </figure>
+
+      <figure class="pantalla-fig" id="p24" data-n="24">
+        <span class="fig-num">24</span>
+        <div class="pantalla">
+          <p class="p-titulo">Pastorear Sirviendo</p>
+          <p class="p-verso">quiere. No sean tiranos con los que están a su cuidado, sino sean ejemplos para el rebaño.</p>
+          <span class="p-ref">1 Pedro 5:2-3</span>
+        </div>
+      </figure>
+
+      <figure class="pantalla-fig" id="p25" data-n="25">
+        <span class="fig-num">25</span>
+        <div class="pantalla">
+          <p class="p-titulo">Cuidan De Ustedes</p>
+          <p class="p-verso">Obedezcan a sus dirigentes y sométanse a ellos, pues cuidan de ustedes como quienes tienen que rendir cuentas.</p>
+          <span class="p-continua">CONTINÚA →</span>
+        </div>
+      </figure>
+
+      <figure class="pantalla-fig" id="p26" data-n="26">
+        <span class="fig-num">26</span>
+        <div class="pantalla">
+          <p class="p-titulo">Cuidan De Ustedes</p>
+          <p class="p-verso">Obedézcanlos a fin de que ellos cumplan su tarea con alegría y sin quejarse, pues el quejarse no les trae ningún provecho.</p>
+          <span class="p-ref">Hebreos 13:17</span>
+        </div>
+      </figure>
+
+      <h2>Cierre</h2>
+      <ul>
+        <li>Servir al otro con conciencia de reino, de hijo y de gracia, no por necesidad.</li>
+        <li>Colaboradores al servicio de Dios, embajadores de Cristo, líderes que pastorean siendo ejemplo.</li>
+        <li>No recibamos la gracia en vano: colaborar es administrar bien la gracia recibida.</li>
+      </ul>
+
+      <figure class="pantalla-fig" id="p27" data-n="27">
+        <span class="fig-num">27</span>
+        <div class="pantalla">
+          <p class="p-titulo">Cierre: No Recibamos La Gracia En Vano</p>
+          <p class="p-verso">Nosotros, colaboradores de Dios, les rogamos que no reciban su gracia en vano.</p>
+          <span class="p-ref">2 Corintios 6:1</span>
+        </div>
+      </figure>
+
+    </main>
+
+    <div class="flotante" role="navigation" aria-label="Pantalla anterior y siguiente">
+      <button type="button" id="btnAnterior" aria-label="Pantalla anterior">←</button>
+      <button type="button" id="btnSiguiente" class="principal" aria-label="Pantalla siguiente">→</button>
+    </div>
+
+    <script>
+      var TOTAL = 27;
+      var actual = 1;
+      var vistas = {};
+      var bloqueoHasta = 0;
+
+      var rol = document.getElementById('rol');
+      for (var n = 1; n <= TOTAL; n++){
+        var nb = document.createElement('button');
+        nb.type = 'button'; nb.textContent = n; nb.id = 'rol-' + n;
+        nb.setAttribute('data-ir', n);
+        nb.setAttribute('aria-label', 'Ir a la pantalla ' + n);
+        rol.appendChild(nb);
+      }
+
+      function pintar(){
+        for (var n = 1; n <= TOTAL; n++){
+          var e = document.getElementById('p' + n);
+          if (e) e.classList.toggle('actual', n === actual);
+          var r = document.getElementById('rol-' + n);
+          if (r){
+            r.classList.toggle('actual', n === actual);
+            r.classList.toggle('vista', !!vistas[n] && n !== actual);
+          }
+        }
+        document.getElementById('btnAnterior').disabled = actual <= 1;
+        document.getElementById('btnSiguiente').disabled = actual >= TOTAL;
+        var ra = document.getElementById('rol-' + actual);
+        if (ra){
+          var rr = rol.getBoundingClientRect();
+          var br = ra.getBoundingClientRect();
+          var destino = null;
+          if (br.left < rr.left + 4) destino = rol.scrollLeft + (br.left - rr.left) - 10;
+          else if (br.right > rr.right - 4) destino = rol.scrollLeft + (br.right - rr.right) + 10;
+          if (destino !== null) rol.scrollTo({left: Math.max(0, destino), behavior:'auto'});
+        }
+      }
+
+      function irA(n, desplazar){
+        n = Math.max(1, Math.min(TOTAL, n));
+        actual = n; vistas[n] = true;
+        if (desplazar !== false) bloqueoHasta = Date.now() + 1200;
+        pintar();
+        if (desplazar !== false){
+          var e = document.getElementById('p' + n);
+          if (e) e.scrollIntoView({block:'start', behavior:'auto'});
+        }
+      }
+
+      document.addEventListener('click', function(ev){
+        var t = ev.target.closest('[data-ir]');
+        if (!t) return;
+        irA(parseInt(t.getAttribute('data-ir'), 10), true);
+      });
+
+      document.getElementById('btnAnterior').addEventListener('click', function(){ irA(actual - 1, true); });
+      document.getElementById('btnSiguiente').addEventListener('click', function(){ irA(actual + 1, true); });
+
+      document.addEventListener('keydown', function(ev){
+        if (ev.key === 'ArrowRight') irA(actual + 1, true);
+        if (ev.key === 'ArrowLeft') irA(actual - 1, true);
+      });
+
+      var ultimoCambioObs = 0;
+      if ('IntersectionObserver' in window){
+        var obs = new IntersectionObserver(function(entries){
+          if (Date.now() < bloqueoHasta) return;
+          if (Date.now() - ultimoCambioObs < 400) return;
+          entries.forEach(function(en){
+            if (en.isIntersecting){
+              var n = parseInt(en.target.getAttribute('data-n'), 10);
+              if (n && n !== actual){ actual = n; vistas[n] = true; ultimoCambioObs = Date.now(); pintar(); }
+            }
+          });
+        }, {rootMargin:'-45% 0px -45% 0px'});
+        document.querySelectorAll('.pantalla-fig').forEach(function(e){ obs.observe(e); });
+      }
+
+      vistas[1] = true;
+      pintar();
+    </script>
+  </body>
+</html>
