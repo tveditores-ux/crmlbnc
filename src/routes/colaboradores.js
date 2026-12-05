@@ -6,12 +6,14 @@ const { layout } = require('../views/layout');
 
 /**
  * Pestaña «Colaboradores»: la libreta «Colaboradores de Dios» (las pantallas del tema
- * junto al bosquejo), visible SOLO para la cuenta de Eliezer. La restricción es por el
- * correo guardado en la sesión de Google: cualquier otra sesión (otro correo, o la
- * contraseña de emergencia, que no lleva correo) no ve la pestaña ni puede abrir la
- * página: recibe el mismo 404 que cualquier ruta inexistente.
+ * junto al bosquejo), visible SOLO para las cuentas autorizadas (Eliezer y Marita).
+ * La restricción es por el correo guardado en la sesión de Google: cualquier otra
+ * sesión (otro correo, o la contraseña de emergencia, que no lleva correo) no ve la
+ * pestaña ni puede abrir la página: recibe el mismo 404 que cualquier ruta
+ * inexistente.
  */
-const COLABORADORES_EMAIL = 'eliezeralvarado@gmail.com';
+const COLABORADORES_EMAILS = ['eliezeralvarado@gmail.com', 'maryta68c@gmail.com'];
+const COLABORADORES_EMAIL = COLABORADORES_EMAILS[0];
 const LIBRETA_FILE = path.join(__dirname, '..', 'colaboradores-libreta.html');
 
 let libretaHtml = null;
@@ -28,15 +30,18 @@ function getLibreta() {
 
 function esSesionColaboradores(req) {
   return Boolean(
-    req.session && typeof req.session.email === 'string' && req.session.email.toLowerCase() === COLABORADORES_EMAIL
+    req.session &&
+      typeof req.session.email === 'string' &&
+      COLABORADORES_EMAILS.includes(req.session.email.toLowerCase())
   );
 }
 
 /**
  * Agrega la pestaña «Colaboradores» al menú de las páginas del panel, solo en las
- * respuestas de la sesión de Eliezer. El menú se arma en views/layout sin conocer al
- * usuario, así que aquí se inserta el enlace (junto a la pestaña de Grace) únicamente
- * cuando la sesión es la suya; para todos los demás la respuesta sale intacta.
+ * respuestas de las sesiones autorizadas. El menú se arma en views/layout sin
+ * conocer al usuario, así que aquí se inserta el enlace (junto a la pestaña de
+ * Grace) únicamente cuando la sesión es una de las autorizadas; para todos los
+ * demás la respuesta sale intacta.
  */
 function pestanaColaboradores(req, res, next) {
   if (!esSesionColaboradores(req)) return next();
@@ -75,4 +80,10 @@ function colaboradoresRouter(ctx) {
   return r;
 }
 
-module.exports = { colaboradoresRouter, pestanaColaboradores, esSesionColaboradores, COLABORADORES_EMAIL };
+module.exports = {
+  colaboradoresRouter,
+  pestanaColaboradores,
+  esSesionColaboradores,
+  COLABORADORES_EMAIL,
+  COLABORADORES_EMAILS,
+};
